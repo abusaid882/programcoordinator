@@ -13,7 +13,7 @@ export default function Workspace(){
  const [p,setP]=useState(null),[commercial,setCommercial]=useState(null),[items,setItems]=useState([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[saved,setSaved]=useState("");
  const canCommercial=["super_admin","manager","finance"].includes(effectiveRole);
- const canReadCommercial=["super_admin","manager","finance"].includes(actualRole);
+ const canReadCommercial=["super_admin","manager","finance"].includes(actualRole)&&effectiveRole!=="coordinator";
  const canReview=["super_admin","manager"].includes(effectiveRole);
 
  const load=useCallback(async()=>{
