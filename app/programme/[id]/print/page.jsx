@@ -11,7 +11,7 @@ export default function PrintPage(){
  const {id}=useParams();
  const {effectiveRole,actualRole}=useAuth();
  const isCoordinator=effectiveRole==="coordinator";
- const mayReadCommercial=["super_admin","manager","finance"].includes(actualRole);
+ const mayReadCommercial=["super_admin","manager","finance"].includes(actualRole)&&effectiveRole!=="coordinator";
  const mayPrintMaster=["super_admin","manager","finance"].includes(effectiveRole);
  const [p,setP]=useState(null),[commercial,setCommercial]=useState(null),[items,setItems]=useState([]);
  const [mode,setMode]=useState("ops"),[dayChecks,setDayChecks]=useState({}),[error,setError]=useState("");
