@@ -10,7 +10,7 @@ export default function Dashboard(){
  const {effectiveRole,actualRole}=useAuth();
  const [rows,setRows]=useState([]),[checks,setChecks]=useState([]),[commercials,setCommercials]=useState([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[search,setSearch]=useState(""),[status,setStatus]=useState("All"),[mode,setMode]=useState("All");
- const canReadCommercial=["super_admin","manager","finance"].includes(actualRole);
+ const canReadCommercial=["super_admin","manager","finance"].includes(actualRole)&&effectiveRole!=="coordinator";
  async function load(){
   setLoading(true);setError("");
   try{
