@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {ArrowLeft,Save} from "lucide-react";
 import {requireSupabase} from "../../../lib/supabase";
-import {generateCode,blankContacts} from "../../../lib/programmes";
+import {generateCode,blankContacts,buildChecklistTemplate} from "../../../lib/programmes";
 import {useAuth} from "../../../context/AuthContext";
 export default function NewProgramme(){
  const {profile,effectiveRole}=useAuth(),router=useRouter();
@@ -15,9 +15,13 @@ export default function NewProgramme(){
  const field=(label,key,type="text",opts=null)=><label><span className="label">{label}</span>{opts?<select className="field" value={form[key]} onChange={e=>change(key,e.target.value)}>{opts.map(x=><option key={x}>{x}</option>)}</select>:<input required={["client_name","programme_title","start_date","end_date"].includes(key)} className="field" type={type} value={form[key]??""} onChange={e=>change(key,type==="number"?Number(e.target.value):e.target.value)}/>}</label>;
  async function submit(e){e.preventDefault();setSaving(true);setError("");try{
   const payload={...form,prog_code:generateCode(form.client_name,form.start_date)};
-  const {data,error}=await requireSupabase().from("programmes").insert(payload).select("id").single();
+  const db=requireSupabase();
+  const {data,error}=await db.from("programmes").insert(payload).select("id").single();
   if(error)throw error;
-  if(canCommercial){const result=await requireSupabase().from("programme_commercials").insert({programme_id:data.id,contract_value:commercial.contract_value,is_sst_applicable:commercial.is_sst_applicable});if(result.error)throw result.error;}
+  const checklistRows=buildChecklistTemplate(form.delivery_mode,form.is_hrdc_grant).map(row=>({...row,programme_id:data.id}));
+  const checklistResult=await db.from("programme_checklists").insert(checklistRows);
+  if(checklistResult.error){await db.from("programmes").delete().eq("id",data.id);throw checklistResult.error;}
+  if(canCommercial){const result=await db.from("programme_commercials").insert({programme_id:data.id,contract_value:commercial.contract_value,is_sst_applicable:commercial.is_sst_applicable});if(result.error){await db.from("programme_checklists").delete().eq("programme_id",data.id);await db.from("programmes").delete().eq("id",data.id);throw result.error;}}
   router.push("/programme/"+data.id);
  }catch(err){setError(err.message||"Unable to create programme");}finally{setSaving(false);}}
  return <div className="mx-auto max-w-4xl space-y-5"><Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500"><ArrowLeft size={15}/> Dashboard</Link><div><p className="text-xs font-bold uppercase tracking-widest text-brand">Programme registration</p><h1 className="mt-2 text-3xl font-bold">Create programme</h1><p className="mt-1 text-sm text-slate-500">A standard operational checklist is created automatically for each new programme.</p></div>
